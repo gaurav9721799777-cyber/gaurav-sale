@@ -1612,6 +1612,75 @@
   color: #b0b1ba;
 }
 
+.admin-category-color-picker {
+  display: grid;
+  gap: 7px;
+  color: #565761;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.admin-category-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.admin-category-color-option {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #e3e5ec;
+  border-radius: 7px;
+  padding: 0 8px;
+  background: #fff;
+  color: #565761;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.admin-category-color-option[aria-pressed="true"] {
+  border-color: #8d78ee;
+  background: #f7f5ff;
+  box-shadow: 0 0 0 2px #8066ed18;
+}
+
+.admin-category-color-option:focus-visible {
+  outline: 2px solid #8d78ee;
+  outline-offset: 2px;
+}
+
+.admin-category-color-swatch {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  border: 1px solid rgba(20, 33, 54, 0.16);
+  border-radius: 50%;
+}
+
+.admin-category-color-option.is-blue .admin-category-color-swatch {
+  background: linear-gradient(135deg, #398bff, #0b2b52);
+}
+
+.admin-category-color-option.is-red .admin-category-color-swatch {
+  background: linear-gradient(135deg, #e84a53, #a91e31);
+}
+
+.admin-category-color-option.is-gold .admin-category-color-swatch {
+  background: linear-gradient(135deg, #e1a236, #a8671c);
+}
+
+.admin-category-color-option.is-teal .admin-category-color-swatch {
+  background: linear-gradient(135deg, #0d9188, #086b75);
+}
+
 .admin-image-upload {
   position: relative;
   min-height: 142px;

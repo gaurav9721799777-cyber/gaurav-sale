@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { IconArrowRight, IconBolt, IconCheck, IconShoppingBag, IconLoader2, IconPlus, IconMinus } from "./FontAwesomeIcons";
+import {
+  IconArrowRight,
+  IconBolt,
+  IconCheck,
+  IconHeart,
+  IconLoader2,
+  IconMinus,
+  IconPlus,
+  IconShoppingBag,
+} from "./FontAwesomeIcons";
 import type { Product } from "../data/products";
 import { apiErrorMessage } from "../services/apiError";
 import { animateProductToCart } from "../utils/cartAnimation";
@@ -38,7 +47,7 @@ export default function ProductCard({
   const [addError, setAddError] = useState("");
   const [added, setAdded] = useState(false);
   const category = product.category || "Product";
-  const brand = product.brand || product.badge || "Product";
+  const brand = product.badge || product.brand || "Product";
   const hasDiscount =
     discountPrice !== undefined &&
     originalPrice !== undefined &&
@@ -98,11 +107,18 @@ export default function ProductCard({
             {product.name.slice(0, 1).toUpperCase()}
           </span>
         )}
+        <span className="gs-product-favorite" aria-hidden="true">
+          <IconHeart size={16} />
+        </span>
         <span className="gs-product-badge">{product.badge}</span>
         {hasDiscount && <span className="gs-product-discount">{discountPercent}% off</span>}
       </div>
       <div className="gs-product-info">
-        <div className="gs-product-meta"><span className="gs-product-category">{category}</span><span className="gs-product-brand-name">{product.badge}</span></div>
+        <div className="gs-product-meta">
+          <span className="gs-product-brand-name">{brand}</span>
+          <span className="gs-product-meta-separator" aria-hidden="true">/</span>
+          <span className="gs-product-category">{category}</span>
+        </div>
         <h3>{product.name}</h3>
         <p>{product.description}</p>
         {product.capacity && (

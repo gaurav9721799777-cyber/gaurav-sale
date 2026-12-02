@@ -125,7 +125,13 @@ function AppRouteContent(props: AppRoutesProps) {
   const { path } = props;
 
   if (path === "/") {
-    return <HomePage navigate={props.navigate} onAdd={props.onAdd} cart={props.cart} />;
+    return (
+      <HomePage
+        navigate={props.navigate}
+        onAdd={props.onAdd}
+        cart={props.cart}
+      />
+    );
   }
 
   if (

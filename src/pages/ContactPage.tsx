@@ -11,13 +11,15 @@ import {
 } from "../components/FontAwesomeIcons";
 import PageHeading from "../components/PageHeading";
 import contactPageHero from "../assets/contact-page-banner.png";
+import {
+  STORE_PHONE_HREF,
+  STORE_PHONE_NUMBER,
+  STORE_WHATSAPP_HREF,
+} from "../utils/storeContact";
 
 const locationQuery =
   "Tiraha, Mau Rd, beside HP Petrol Pump, Narauli, Azamgarh, Uttar Pradesh 276128";
-const phoneNumber = "+91 97217 99777";
-const phoneHref = "tel:+919721799777";
 const emailAddress = "gauravsales2009@gmail.com";
-const whatsappHref = "https://wa.me/919721799777";
 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationQuery)}`;
 const embeddedMapUrl = `https://www.google.com/maps?q=${encodeURIComponent(locationQuery)}&output=embed`;
 
@@ -58,7 +60,7 @@ export default function ContactPage() {
             </span>
             <span>
               <strong>Phone</strong>
-              <a href={phoneHref}>{phoneNumber}</a>
+              <a href={STORE_PHONE_HREF}>{STORE_PHONE_NUMBER}</a>
             </span>
           </div>
           <div className="gs-contact-option">
@@ -78,8 +80,8 @@ export default function ContactPage() {
             </span>
             <span>
               <strong>WhatsApp</strong>
-              <a href={whatsappHref} target="_blank" rel="noreferrer">
-                {phoneNumber}
+              <a href={STORE_WHATSAPP_HREF} target="_blank" rel="noreferrer">
+                {STORE_PHONE_NUMBER}
               </a>
             </span>
           </div>

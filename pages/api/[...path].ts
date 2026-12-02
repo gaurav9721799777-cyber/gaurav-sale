@@ -184,7 +184,35 @@ async function handleCatalog(request: NextApiRequest, response: NextApiResponse,
 
   if (resource !== "products" && (request.method === "POST" || request.method === "PUT")) {
     const body = request.body as Row;
-    const values = { name: String(body.name || "").trim(), slug: String(body.slug || "").trim().toLowerCase(), description: String(body.description || ""), logoUrl: String(body.logoUrl || ""), active: body.active !== false };
+    const categoryIcon = body.icon;
+    const categoryColor = body.color;
+    const allowedCategoryIcons = ["battery", "charger", "solar", "inverter", "other"];
+    const allowedCategoryColors = ["blue", "red", "gold", "teal"];
+    if (
+      resource === "categories" &&
+      ((categoryIcon !== undefined &&
+        !allowedCategoryIcons.includes(String(categoryIcon))) ||
+        (categoryColor !== undefined &&
+          !allowedCategoryColors.includes(String(categoryColor))))
+    ) {
+      return response.status(400).json({
+        success: false,
+        message: "Choose a valid category icon and color.",
+      });
+    }
+    const values = {
+      name: String(body.name || "").trim(),
+      slug: String(body.slug || "").trim().toLowerCase(),
+      description: String(body.description || ""),
+      logoUrl: String(body.logoUrl || ""),
+      active: body.active !== false,
+      ...(resource === "categories" && categoryIcon !== undefined
+        ? { icon: String(categoryIcon) }
+        : {}),
+      ...(resource === "categories" && categoryColor !== undefined
+        ? { color: String(categoryColor) }
+        : {}),
+    };
     if (!values.name || !values.slug) return response.status(400).json({ success: false, message: "Name and slug are required." });
     const entity = request.method === "POST"
       ? await model.create(values)

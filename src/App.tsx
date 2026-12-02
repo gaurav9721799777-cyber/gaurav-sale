@@ -1,25 +1,32 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import { Button } from "@mantine/core";
 
 import {
   IconArrowRight,
   IconBatteryCharging,
   IconBrandFacebook,
   IconBrandInstagram,
+  IconBrandWhatsapp,
   IconBrandYoutube,
   IconBolt,
+  IconCash,
   IconChevronDown,
   IconCircleCheck,
   IconDeviceDesktop,
   IconMenu2,
+  IconPhone,
   IconSearch,
   IconShieldCheck,
   IconShoppingBag,
+  IconTruck,
+  IconUsers,
   IconX,
 } from "./components/FontAwesomeIcons";
 
 import brandLogo from "./assets/gs-logo.png";
 import { assetSource } from "./utils/assetSource";
+import { STORE_WHATSAPP_HREF } from "./utils/storeContact";
 
 import AppRoutes, { type RoutePath } from "./Route/NextAppRoutes";
 
@@ -291,6 +298,47 @@ function AppContent() {
           }
         }}
       >
+        <div className="gs-header-utility">
+          <div className="gs-container gs-header-utility-inner">
+            <div className="gs-utility-marquee" aria-label="Gaurav Sales highlights">
+              <div className="gs-utility-track">
+                <div className="gs-utility-items">
+                  <span>Reliable inverter, battery &amp; solar solutions</span>
+                  <i className="gs-utility-separator" aria-hidden="true" />
+                  <span>Explore trusted power brands for your home</span>
+                  <i className="gs-utility-separator" aria-hidden="true" />
+                  <span>Need help choosing? Our team is here for you</span>
+                  <i className="gs-utility-separator" aria-hidden="true" />
+                </div>
+                <div className="gs-utility-items" aria-hidden="true">
+                  <span>Reliable inverter, battery &amp; solar solutions</span>
+                  <i className="gs-utility-separator" />
+                  <span>Explore trusted power brands for your home</span>
+                  <i className="gs-utility-separator" />
+                  <span>Need help choosing? Our team is here for you</span>
+                  <i className="gs-utility-separator" />
+                </div>
+              </div>
+            </div>
+            <div className="gs-utility-links">
+              <button
+                className="gs-utility-help"
+                onClick={() => go("/contact")}
+              >
+                Need help choosing? Talk to our team
+              </button>
+              <span className="gs-utility-divider" aria-hidden="true" />
+              <button
+                className="gs-utility-login"
+                onClick={() => go("/admin/login")}
+                aria-label="Log in to the admin dashboard"
+              >
+                Sign in
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="gs-header-primary">
           <div className="gs-container gs-header-primary-inner">
             <button
@@ -322,16 +370,6 @@ function AppContent() {
               </button>
             </form>
             <div className="gs-header-actions">
-              <button
-                className="gs-login-button"
-                onClick={() => go("/admin/login")}
-                aria-label="Log in to the admin dashboard"
-              >
-                <span className="gs-account-avatar" aria-hidden="true">
-                  GS
-                </span>
-                <span>Login</span>
-              </button>
               <div className="gs-cart-menu">
                 <button
                   className={`gs-cart-button${cartUpdateOpen ? " is-updated" : ""}`}
@@ -377,6 +415,13 @@ function AppContent() {
                 )}
               </div>
               <button
+                className="gs-quote-button"
+                onClick={() => go("/contact")}
+              >
+                Get a Quote
+                <IconArrowRight size={15} aria-hidden="true" />
+              </button>
+              <button
                 className="gs-mobile-toggle"
                 onClick={() => setMobileMenuOpen((open) => !open)}
                 aria-label={
@@ -399,6 +444,16 @@ function AppContent() {
           ===================================== */}
 
           <nav className="gs-desktop-nav" aria-label="Main navigation">
+            {/* HOME */}
+
+            <button
+              className={path === "/" ? "is-active" : ""}
+              onClick={() => go("/")}
+              aria-current={path === "/" ? "page" : undefined}
+            >
+              Home
+            </button>
+
             {/* ABOUT */}
 
             <button
@@ -442,7 +497,7 @@ function AppContent() {
                   aria-expanded={productsMenuOpen}
                   aria-controls="gs-products-menu"
                 >
-                  <IconChevronDown size={16} />
+                  <IconChevronDown size={11} />
                 </button>
               )}
             </span>
@@ -623,6 +678,43 @@ function AppContent() {
         />
       </main>
 
+      {!path.startsWith("/admin") && (
+        <a
+          className="gs-whatsapp-float"
+          href={STORE_WHATSAPP_HREF}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with Gaurav Sales on WhatsApp"
+          title="Chat with Gaurav Sales on WhatsApp"
+        >
+          <IconBrandWhatsapp size={31} aria-hidden="true" />
+        </a>
+      )}
+
+      <section className="gs-feature-band" aria-labelledby="gs-feature-heading">
+        <div className="gs-container gs-feature-content">
+          <div className="gs-feature-icon" aria-hidden="true">
+            <IconBatteryCharging size={32} />
+          </div>
+          <div>
+            <span className="gs-eyebrow">THE RIGHT POWER SETUP</span>
+            <h2 id="gs-feature-heading">
+              Need a hand choosing an inverter?
+            </h2>
+            <p>
+              Tell us about your home and the appliances you want to keep
+              running. We’ll help you find a sensible place to start.
+            </p>
+          </div>
+          <Button className="gs-button" onClick={() => go("/contact")}>
+            Talk to our team
+            <span className="gs-feature-cta-arrow" aria-hidden="true">
+              <IconArrowRight size={14} />
+            </span>
+          </Button>
+        </div>
+      </section>
+
       {/* ========================================
           FOOTER
       ========================================= */}
@@ -682,11 +774,20 @@ function AppContent() {
             <div>
               <strong>Explore</strong>
 
-              <button onClick={() => go("/products")}>Shop inverters</button>
+              <button onClick={() => go("/products")}>
+                <IconShoppingBag aria-hidden="true" />
+                Shop inverters
+              </button>
 
-              <button onClick={() => go("/about")}>About us</button>
+              <button onClick={() => go("/about")}>
+                <IconUsers aria-hidden="true" />
+                About us
+              </button>
 
-              <button onClick={() => go("/faq")}>FAQs</button>
+              <button onClick={() => go("/faq")}>
+                <IconCircleCheck aria-hidden="true" />
+                FAQs
+              </button>
             </div>
 
             {/* ORDER HELP */}
@@ -695,12 +796,19 @@ function AppContent() {
               <strong>Order help</strong>
 
               <button onClick={() => go("/shipping")}>
+                <IconTruck aria-hidden="true" />
                 Shipping information
               </button>
 
-              <button onClick={() => go("/payment")}>Cash on delivery</button>
+              <button onClick={() => go("/payment")}>
+                <IconCash aria-hidden="true" />
+                Cash on delivery
+              </button>
 
-              <button onClick={() => go("/contact")}>Contact our team</button>
+              <button onClick={() => go("/contact")}>
+                <IconPhone aria-hidden="true" />
+                Contact our team
+              </button>
             </div>
 
             {/* PROMISE */}

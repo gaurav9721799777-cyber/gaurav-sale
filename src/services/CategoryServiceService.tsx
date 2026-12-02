@@ -4,9 +4,20 @@ export type Category = {
   id: number | string;
   name: string;
   slug: string;
+  icon: CategoryIconName;
+  color: CategoryColorName;
   description?: string;
   active?: boolean;
 };
+
+export type CategoryIconName =
+  | "battery"
+  | "charger"
+  | "solar"
+  | "inverter"
+  | "other";
+
+export type CategoryColorName = "blue" | "red" | "gold" | "teal";
 
 type CategoryRecord = {
   id?: number | string;
@@ -16,9 +27,35 @@ type CategoryRecord = {
   category?: string;
   slug?: string;
   categorySlug?: string;
+  icon?: string;
+  color?: string;
   description?: string;
   active?: boolean;
 };
+
+export const categoryIconForName = (name: string): CategoryIconName => {
+  const normalizedName = name.toLowerCase();
+  if (/batter/.test(normalizedName)) return "battery";
+  if (/charg|adapter/.test(normalizedName)) return "charger";
+  if (/solar|panel/.test(normalizedName)) return "solar";
+  if (/inverter|ups|power/.test(normalizedName)) return "inverter";
+  return "other";
+};
+
+export const categoryColorForIcon = (
+  icon: CategoryIconName,
+): CategoryColorName => {
+  if (icon === "charger") return "red";
+  if (icon === "solar") return "gold";
+  if (icon === "other") return "teal";
+  return "blue";
+};
+
+export const isCategoryIconName = (value: string): value is CategoryIconName =>
+  ["battery", "charger", "solar", "inverter", "other"].includes(value);
+
+export const isCategoryColorName = (value: string): value is CategoryColorName =>
+  ["blue", "red", "gold", "teal"].includes(value);
 
 const toCategory = (record: CategoryRecord, index = 0): Category | null => {
   const name = record.name || record.categoryName || record.category;
@@ -31,10 +68,19 @@ const toCategory = (record: CategoryRecord, index = 0): Category | null => {
       .trim()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
+  const icon =
+    record.icon && isCategoryIconName(record.icon)
+      ? record.icon
+      : categoryIconForName(name);
   return {
     id: record.id ?? record.categoryId ?? name ?? index,
     name,
     slug,
+    icon,
+    color:
+      record.color && isCategoryColorName(record.color)
+        ? record.color
+        : categoryColorForIcon(icon),
     description: record.description,
     active: record.active !== false,
   };
@@ -85,7 +131,14 @@ const unwrapCategory = (payload: unknown): CategoryRecord | null => {
   return Array.isArray(record) ? null : (record as CategoryRecord);
 };
 
-export type CategoryWriteRequest = { name: string; slug: string; description: string; active: boolean };
+export type CategoryWriteRequest = {
+  name: string;
+  slug: string;
+  description: string;
+  icon: CategoryIconName;
+  color: CategoryColorName;
+  active: boolean;
+};
 
 const unwrapCategoryResult = (payload: unknown): Category => {
   const category = toCategory(unwrapCategory(payload) || {});

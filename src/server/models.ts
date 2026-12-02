@@ -8,6 +8,12 @@ const entitySchema = new Schema({
   active: { type: Boolean, default: true },
 }, { timestamps: true, strict: false });
 
+const categorySchema = entitySchema.clone();
+categorySchema.add({
+  icon: { type: String, enum: ["battery", "charger", "solar", "inverter", "other"] },
+  color: { type: String, enum: ["blue", "red", "gold", "teal"] },
+});
+
 const productSchema = new Schema({
   name: { type: String, required: true, trim: true },
   slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
@@ -66,7 +72,7 @@ const adminBootstrapSchema = new Schema({
   key: { type: String, required: true, unique: true },
 }, { timestamps: true });
 
-export const Category = models.Category || model("Category", entitySchema);
+export const Category = models.Category || model("Category", categorySchema);
 export const Brand = models.Brand || model("Brand", entitySchema);
 export const Product = models.Product || model("Product", productSchema);
 export const Cart = models.Cart || model("Cart", cartSchema);

@@ -1,14 +1,21 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import type { NextRouter, Url } from "next/dist/shared/lib/router/router";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import { vi } from "vitest";
 import App from "./App";
+import { productsApi } from "./services/ProductService";
+import { getCategories } from "./services/CategoryServiceService";
 
-vi.mock("./services/ProductService", () => ({
-  addCatalogNamesToProducts: vi.fn((products: unknown[]) => products),
-  allProducts: vi.fn(async () => [
+vi.mock("./services/ProductService", () => {
+  const products = [
     {
       id: "microtek-inverter",
       name: "Microtek inverter",
@@ -45,10 +52,15 @@ vi.mock("./services/ProductService", () => ({
       categoryName: "Battery",
       active: true,
     },
-  ]),
-  productIsInActiveCatalog: vi.fn(() => true),
-  resolveProductImageUrl: vi.fn((url: string | undefined) => url),
-}));
+  ];
+  return {
+    addCatalogNamesToProducts: vi.fn((items: unknown[]) => items),
+    allProducts: vi.fn(async () => products),
+    productsApi: { list: vi.fn(async () => products) },
+    productIsInActiveCatalog: vi.fn(() => true),
+    resolveProductImageUrl: vi.fn((url: string | undefined) => url),
+  };
+});
 
 vi.mock("./services/CategoryServiceService", () => {
   const categories = [
@@ -146,18 +158,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("renders the responsive storefront header and category-led homepage", async () => {
+test("shows the floating WhatsApp contact link for Gaurav Sales", () => {
   renderApp();
 
-  expect(
-    screen.getByRole("button", { name: "Home" }),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: "Home" }).querySelector("img"),
-  ).toHaveAttribute("alt", "Store logo");
-  expect(screen.getByRole("button", { name: "Home" })).not.toHaveTextContent(
-    /Gaurav Sales/i,
+  const whatsappLink = screen.getByRole("link", {
+    name: "Chat with Gaurav Sales on WhatsApp",
+  });
+  expect(whatsappLink).toHaveAttribute(
+    "href",
+    "https://wa.me/919721799777",
   );
+  expect(whatsappLink).toHaveAttribute("target", "_blank");
+  expect(whatsappLink).toHaveAttribute("rel", "noopener noreferrer");
+});
+
+test("renders the homepage banner, benefits, and contact section", async () => {
+  const { container } = renderApp();
+  const logoButton = container.querySelector<HTMLButtonElement>(".gs-brand")!;
+
+  expect(logoButton).toBeInTheDocument();
+  expect(logoButton.querySelector("img")).toHaveAttribute("alt", "Store logo");
+  expect(logoButton).not.toHaveTextContent(/Gaurav Sales/i);
   expect(
     screen.getByRole("searchbox", { name: /search products/i }),
   ).toBeInTheDocument();
@@ -165,18 +186,85 @@ test("renders the responsive storefront header and category-led homepage", async
     screen.getByRole("button", { name: /log in to the admin dashboard/i }),
   ).toBeInTheDocument();
   expect(
+    screen.getByRole("button", { name: /get a quote/i }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByLabelText("Gaurav Sales highlights"),
+  ).toHaveTextContent(/reliable inverter, battery & solar solutions/i);
+  expect(
     screen.getByRole("button", { name: /view cart, 0 items in bag/i }),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("heading", { name: /meet amrit rai/i }),
+    screen.queryByRole("heading", { name: /meet amrit rai/i }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: /start with what you need/i }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: /power you can count on/i }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: /trusted names\. reliable power/i }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { name: /shop by category/i }),
+  ).toBeInTheDocument();
+  const categorySection = screen.getByRole("region", {
+    name: /shop by category/i,
+  });
+  expect(
+    within(categorySection).getByRole("heading", {
+      name: "Power for every space",
+    }),
+  ).toBeInTheDocument();
+  const promotions = within(categorySection).getByRole("group", {
+    name: "Featured power promotions",
+  });
+  expect(within(promotions).getAllByRole("img")).toHaveLength(2);
+  expect(
+    within(promotions).getByRole("img", {
+      name: /gaurav sales inverter and battery solutions/i,
+    }),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("heading", { name: /start with what you need/i }),
+    within(promotions).getByRole("img", {
+      name: /explore power products and services/i,
+    }),
   ).toBeInTheDocument();
-  expect(screen.getByRole("img", { name: "Microtek logo" })).toBeInTheDocument();
-  expect(screen.getByRole("img", { name: "V-Guard logo" })).toBeInTheDocument();
-  expect(screen.getByRole("img", { name: "SF Sonic logo" })).toBeInTheDocument();
-
+  const featuredProducts = screen.getByRole("region", {
+    name: "Featured Products",
+  });
+  await waitFor(() => {
+    expect(
+      featuredProducts.querySelectorAll(
+        ".gs-home-featured-grid .gs-product-card",
+      ),
+    ).toHaveLength(2);
+  });
+  expect(
+    within(featuredProducts).getAllByRole("button", {
+      name: /add to bag/i,
+    }),
+  ).toHaveLength(2);
+  expect(
+    within(featuredProducts).queryByRole("button", {
+      name: /browse products/i,
+    }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", {
+      name: /need a hand choosing an inverter/i,
+    }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("region", { name: "Store benefits" }),
+  ).toHaveTextContent("Cash on delivery");
+  expect(screen.queryByText("THE GAURAV SALES PROMISE")).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(
+      "Clear guidance and dependable service from checkout through delivery.",
+    ),
+  ).not.toBeInTheDocument();
   const bannerControls = screen.getAllByRole("button", {
     name: /show banner/i,
   });
@@ -185,18 +273,65 @@ test("renders the responsive storefront header and category-led homepage", async
   expect(
     screen.getByRole("button", { name: /explore v-guard products/i }),
   ).toBeInTheDocument();
-
-  fireEvent.click(
-    await screen.findByRole("button", {
-      name: /battery.*explore category/i,
-    }),
-  );
-  expect(
-    await screen.findByRole("heading", {
-      name: /browse battery products/i,
-    }),
-  ).toBeInTheDocument();
 }, 20000);
+
+test("shows an empty state instead of sample products when the catalog is empty", async () => {
+  vi.mocked(productsApi.list).mockResolvedValueOnce([]);
+  vi.mocked(getCategories).mockImplementation(async () => []);
+  renderApp();
+
+  const featuredProducts = await screen.findByRole("region", {
+    name: "Featured Products",
+  });
+  expect(
+    within(featuredProducts).getByText("No products available right now"),
+  ).toBeInTheDocument();
+  expect(featuredProducts.querySelector(".gs-home-featured-grid")).toBeNull();
+  expect(
+    within(featuredProducts).queryByRole("button", { name: /add to bag/i }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByText("No categories available yet"),
+  ).toBeInTheDocument();
+
+  vi.mocked(getCategories).mockResolvedValue([
+    {
+      id: "inverter",
+      name: "Inverter",
+      slug: "inverter",
+      icon: "inverter",
+      color: "blue",
+      active: true,
+    },
+    {
+      id: "battery",
+      name: "Battery",
+      slug: "battery",
+      icon: "battery",
+      color: "gold",
+      active: true,
+    },
+  ]);
+});
+
+test("includes Home in desktop and mobile navigation", () => {
+  renderApp();
+
+  const desktopNavigation = screen.getByRole("navigation", {
+    name: "Main navigation",
+  });
+  expect(
+    within(desktopNavigation).getByRole("button", { name: "Home" }),
+  ).toHaveAttribute("aria-current", "page");
+
+  fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+  const mobileNavigation = screen.getByRole("navigation", {
+    name: "Mobile navigation",
+  });
+  expect(
+    within(mobileNavigation).getByRole("button", { name: "Home" }),
+  ).toBeInTheDocument();
+});
 
 test("searches the product catalog from the global header", async () => {
   renderApp();

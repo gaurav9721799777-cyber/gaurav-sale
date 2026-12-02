@@ -33,10 +33,16 @@ import {
   IconX,
 } from "../FontAwesomeIcons";
 import {
+  categoryColorForIcon,
+  categoryIconForName,
   createCategory,
   getCategories,
+  isCategoryColorName,
+  isCategoryIconName,
   updateCategory,
   type Category,
+  type CategoryColorName,
+  type CategoryIconName,
   type CategoryWriteRequest,
 } from "../../services/CategoryServiceService";
 import {
@@ -662,7 +668,9 @@ function AdminPanel({
         await updateCategory(category.id, {
           name: category.name,
           slug: category.slug,
-          description: "",
+          description: category.description ?? "",
+          icon: category.icon,
+          color: category.color,
           active: nextActive,
         });
       }
@@ -1793,6 +1801,22 @@ function CatalogEntityForm({
   const [name, setName] = useState(entity?.name ?? "");
   const [slug, setSlug] = useState(entity?.slug ?? "");
   const [active, setActive] = useState(entity?.active !== false);
+  const [icon, setIcon] = useState<CategoryIconName>(
+    kind === "Category" && entity && "icon" in entity
+      ? entity.icon
+      : categoryIconForName(entity?.name ?? ""),
+  );
+  const [color, setColor] = useState<CategoryColorName>(
+    kind === "Category" && entity && "color" in entity
+      ? entity.color
+      : categoryColorForIcon(icon),
+  );
+  const colorOptions: { value: CategoryColorName; label: string }[] = [
+    { value: "blue", label: "Royal blue" },
+    { value: "red", label: "Crimson red" },
+    { value: "gold", label: "Solar gold" },
+    { value: "teal", label: "Teal green" },
+  ];
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const safeSlug =
@@ -1802,15 +1826,24 @@ function CatalogEntityForm({
         .trim()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "");
-    if (kind === "Category")
-      onSave({ name: name.trim(), slug: safeSlug, description: "", active });
-    else
+    if (kind === "Category") {
+      onSave({
+        name: name.trim(),
+        slug: safeSlug,
+        description:
+          entity && "description" in entity ? (entity.description ?? "") : "",
+        icon,
+        color,
+        active,
+      });
+    } else {
       onSave({
         name: name.trim(),
         slug: safeSlug,
         logoUrl: entity && "logoUrl" in entity ? (entity.logoUrl ?? "") : "",
         active,
       });
+    }
   };
   return (
     <div
@@ -1870,6 +1903,51 @@ function CatalogEntityForm({
               placeholder="url-friendly-name"
             />
           </label>
+          {kind === "Category" && (
+            <>
+              <label>
+                Category icon
+                <select
+                  value={icon}
+                  onChange={(event) => {
+                    const value = event.currentTarget.value;
+                    if (isCategoryIconName(value)) setIcon(value);
+                  }}
+                >
+                  <option value="battery">Battery</option>
+                  <option value="inverter">Power / inverter</option>
+                  <option value="charger">Charging / plug</option>
+                  <option value="solar">Solar / panel</option>
+                  <option value="other">General category</option>
+                </select>
+              </label>
+              <div className="admin-category-color-picker">
+                <span>Category color palette</span>
+                <div
+                  className="admin-category-palette"
+                  role="group"
+                  aria-label="Category color palette"
+                >
+                  {colorOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      className={`admin-category-color-option is-${option.value}`}
+                      type="button"
+                      aria-label={option.label}
+                      aria-pressed={color === option.value}
+                      onClick={() => {
+                        if (isCategoryColorName(option.value))
+                          setColor(option.value);
+                      }}
+                    >
+                      <span className="admin-category-color-swatch" />
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
           <label className="admin-active-toggle">
             <input
               type="checkbox"

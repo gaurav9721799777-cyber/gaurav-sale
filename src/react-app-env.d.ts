@@ -15,6 +15,11 @@ declare module "*.jpeg" {
 	export default source;
 }
 
+declare module "*.webp" {
+	const source: { src: string };
+	export default source;
+}
+
 declare module "*.svg" {
 	const source: { src: string };
 	export default source;

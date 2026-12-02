@@ -43,6 +43,7 @@ export interface Product {
   mainImageUrl?: string;
   brandName?: string;
   categoryName?: string;
+  createdAt?: string | Date | null;
   active?: boolean;
 }
 
@@ -339,7 +340,7 @@ export const productsApi = {
       getBrands(true).catch(() => []),
       getCategories(true).catch(() => []),
     ]);
-    return products
+    return addCatalogNamesToProducts(products, categories, brands)
       .filter(
         (product) =>
           product.active !== false &&
@@ -357,7 +358,12 @@ export const productsApi = {
             product.mainImageUrl || product.imageUrl || product.image,
           ),
           brandName: brand?.name || product.brandName,
-          categoryName: product.categoryName || product.category,
+          categoryName:
+            categories.find(
+              (item) => String(item.id) === String(product.categoryId),
+            )?.name ||
+            product.categoryName ||
+            product.category,
         };
       });
   },
