@@ -11,6 +11,7 @@ import type { NextRouter, Url } from "next/dist/shared/lib/router/router";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import { vi } from "vitest";
 import App from "./App";
+import AboutPage from "./pages/AboutPage";
 import { productsApi } from "./services/ProductService";
 import { getCategories } from "./services/CategoryServiceService";
 
@@ -172,6 +173,67 @@ test("shows the floating WhatsApp contact link for Gaurav Sales", () => {
   expect(whatsappLink).toHaveAttribute("rel", "noopener noreferrer");
 });
 
+test("shows all four homepage carousel images in order", () => {
+  renderApp();
+
+  const carousel = screen.getByRole("region", {
+    name: "Gaurav Sales promotional carousel",
+  });
+  const slides = [
+    {
+      label: "Storefront",
+      alt: "Gaurav Sales storefront featuring SF Batteries",
+    },
+    {
+      label: "Showroom",
+      alt: "Gaurav Sales showroom featuring SF, Microtek, and V-Guard products",
+    },
+    {
+      label: "Customer consultation",
+      alt: "Gaurav Sales team helping a customer choose a battery",
+    },
+    {
+      label: "Power solutions",
+      alt: "Gaurav Sales power solutions banner featuring the owner and battery, inverter, and UPS products",
+    },
+  ];
+
+  expect(screen.getAllByRole("button", { name: /show banner/i })).toHaveLength(
+    slides.length,
+  );
+  slides.forEach((slide, index) => {
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `Show banner ${index + 1}: ${slide.label}`,
+      }),
+    );
+    expect(
+      screen.getByRole("button", {
+        name: `Explore ${slide.label} products`,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(carousel).getByRole("img", { name: slide.alt }),
+    ).toBeInTheDocument();
+  });
+});
+
+test("uses the supplied artwork for the About page hero", () => {
+  render(
+    <MantineProvider>
+      <AboutPage navigate={() => {}} />
+    </MantineProvider>,
+  );
+
+  const heroImage = screen.getByRole("img", {
+    name: "About Gaurav Sales banner featuring its inverter and battery store and power products",
+  });
+  expect(heroImage).toHaveAttribute(
+    "src",
+    expect.stringContaining("about-page-hero.webp"),
+  );
+});
+
 test("renders the homepage banner, benefits, and contact section", async () => {
   const { container } = renderApp();
   const logoButton = container.querySelector<HTMLButtonElement>(".gs-brand")!;
@@ -265,14 +327,6 @@ test("renders the homepage banner, benefits, and contact section", async () => {
       "Clear guidance and dependable service from checkout through delivery.",
     ),
   ).not.toBeInTheDocument();
-  const bannerControls = screen.getAllByRole("button", {
-    name: /show banner/i,
-  });
-  expect(bannerControls).toHaveLength(3);
-  fireEvent.click(bannerControls[1]);
-  expect(
-    screen.getByRole("button", { name: /explore v-guard products/i }),
-  ).toBeInTheDocument();
 }, 20000);
 
 test("shows an empty state instead of sample products when the catalog is empty", async () => {

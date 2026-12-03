@@ -10,7 +10,7 @@ import {
   IconPhone,
 } from "../components/FontAwesomeIcons";
 import PageHeading from "../components/PageHeading";
-import contactPageHero from "../assets/contact-page-banner.png";
+import contactPageHero from "../assets/contact-page-hero.webp";
 import {
   STORE_PHONE_HREF,
   STORE_PHONE_NUMBER,
@@ -35,7 +35,8 @@ export default function ContactPage() {
         }
         description="Call, email, or visit Gaurav Sales in Narauli, Azamgarh."
         fullImage={contactPageHero}
-        imageAlt="Contact Gaurav Sales for inverter, battery, and order support"
+        className="gs-wide-banner"
+        imageAlt="Contact Gaurav Sales for product and order support"
       />
       <div className="gs-contact-layout gs-contact-directory">
         <aside className="gs-contact-aside gs-contact-details">

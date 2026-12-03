@@ -33,25 +33,34 @@ import {
   apiErrorMessage,
   isServerUnavailableError,
 } from "../services/apiError";
-import microtekBanner from "../assets/microtek-home-banner.webp";
-import vGuardBanner from "../assets/v-guard-home-banner.webp";
-import sfSonicBanner from "../assets/sf-sonic-home-banner.webp";
+import storefrontBanner from "../assets/home-carousel-storefront.webp";
+import showroomBanner from "../assets/home-carousel-showroom.webp";
+import customerConsultationBanner from "../assets/home-carousel-consultation.webp";
+import powerSolutionsBanner from "../assets/home-carousel-power-solutions.webp";
 import powerSpaceBanner from "../assets/home-power-space-banner.png";
 import storeVisitImage from "../assets/home-store-visit.png";
 import { assetSource } from "../utils/assetSource";
 
 const slides = [
   {
-    label: "Microtek",
-    image: microtekBanner,
+    label: "Storefront",
+    image: storefrontBanner,
+    alt: "Gaurav Sales storefront featuring SF Batteries",
   },
   {
-    label: "V-Guard",
-    image: vGuardBanner,
+    label: "Showroom",
+    image: showroomBanner,
+    alt: "Gaurav Sales showroom featuring SF, Microtek, and V-Guard products",
   },
   {
-    label: "SF Sonic",
-    image: sfSonicBanner,
+    label: "Customer consultation",
+    image: customerConsultationBanner,
+    alt: "Gaurav Sales team helping a customer choose a battery",
+  },
+  {
+    label: "Power solutions",
+    image: powerSolutionsBanner,
+    alt: "Gaurav Sales power solutions banner featuring the owner and battery, inverter, and UPS products",
   },
 ];
 
@@ -190,7 +199,7 @@ export default function HomePage({ navigate, onAdd, cart }: HomePageProps) {
     <>
       <section
         className="gs-brand-hero"
-        aria-label="Featured brand banners"
+        aria-label="Gaurav Sales promotional carousel"
         onTouchStart={(event) => {
           touchStartX.current = event.touches[0]?.clientX ?? null;
         }}
@@ -211,7 +220,7 @@ export default function HomePage({ navigate, onAdd, cart }: HomePageProps) {
           <img
             key={slides[activeSlide].label}
             src={assetSource(slides[activeSlide].image)}
-            alt={`${slides[activeSlide].label} inverter and battery promotion`}
+            alt={slides[activeSlide].alt}
             loading="eager"
             decoding="async"
             fetchPriority="high"

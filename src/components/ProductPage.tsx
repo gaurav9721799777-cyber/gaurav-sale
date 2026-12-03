@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { IconArrowRight, IconCheck, IconShoppingBag } from "./FontAwesomeIcons";
+import {
+  IconArrowRight,
+  IconCheck,
+  IconShoppingBag,
+} from "./FontAwesomeIcons";
 import {
   productsApi,
   resolveProductImageUrl,
 } from "../services/ProductService";
 import type { Product } from "../services/ProductService";
-import PageHeading from "./PageHeading";
 import AppLoader from "./AppLoader";
 import ServerIssueState from "./ServerIssueState";
 import {
   apiErrorMessage,
   isServerUnavailableError,
 } from "../services/apiError";
-import productPageHero from "../assets/product-page-hero.jpg";
 import { animateProductToCart } from "../utils/cartAnimation";
 
 const money = (value: number) =>
@@ -106,29 +108,18 @@ function ProductPage({
 
   return (
     <main className="gs-page gs-container storefront">
-      <PageHeading
-        eyebrow="PRODUCT DETAILS"
-        title={
-          product ? (
-            <>{product.name}</>
-          ) : (
-            <>
-              Product <em>details.</em>
-            </>
-          )
-        }
-        description={
-          product?.description ||
-          "Explore dependable backup power for your home, with the details you need to choose confidently."
-        }
-        fullImage={productPageHero}
-        imageAlt="Premium inverter and battery products from trusted brands"
-      />
-
       <div className="storefront-detail-wrap">
-        <a className="storefront-back-link" href="/product">
-          ← Back to products
-        </a>
+        <nav className="storefront-breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li>
+              <a href="/">Home</a>
+            </li>
+            <li>
+              <a href="/product">Products</a>
+            </li>
+            <li aria-current="page">{product?.name || "Product details"}</li>
+          </ol>
+        </nav>
         {loading && <AppLoader label="Loading product" variant="inline" />}
         {!loading && error && (
           serverIssue ? (
@@ -166,7 +157,11 @@ function ProductPage({
             </div>
             <div className="storefront-detail-copy">
               <span className="storefront-eyebrow">
-                {product.brandName} · {product.categoryName}
+                {product.brandName || product.brand}
+                {(product.brandName || product.brand) &&
+                  (product.categoryName || product.category) &&
+                  " · "}
+                {product.categoryName || product.category}
               </span>
               <h1>{product.name}</h1>
               <div className="storefront-detail-price">
@@ -181,9 +176,13 @@ function ProductPage({
                 )}
               </div>
               <p>
-                {product.description || "A great addition to your collection."}
+                {product.description || "Product details are not available."}
               </p>
-              <div className="storefront-stock">
+              <div
+                className={`storefront-stock ${
+                  product.stock > 0 ? "is-available" : "is-unavailable"
+                }`}
+              >
                 <span
                   className={
                     product.stock > 0
@@ -206,27 +205,31 @@ function ProductPage({
                     <IconCheck size={16} />
                   ) : (
                     <IconShoppingBag size={16} />
-                  )}{" "}
+                  )}
                   <span>
                     {addingToCart
                       ? "Adding…"
-                      : addedToCart && product.stock > 0
+                      : addedToCart
                         ? "Added to cart"
-                      : product.stock > 0
-                        ? "Add to bag"
-                        : "Out of stock"}
-                  </span>{" "}
-                  {!addedToCart && <IconArrowRight size={15} />}
+                        : product.stock > 0
+                          ? "Add to bag"
+                          : "Out of stock"}
+                  </span>
+                  {!addedToCart && (
+                    <span className="storefront-button-arrow" aria-hidden="true">
+                      <IconArrowRight size={13} />
+                    </span>
+                  )}
                 </button>
                 <a className="storefront-cta" href="/product">
-                  Continue browsing <span aria-hidden="true">→</span>
+                  Continue browsing
+                  <span className="storefront-cta-arrow" aria-hidden="true">
+                    →
+                  </span>
                 </a>
               </div>
               {cartFeedbackIsError && cartFeedback && (
-                <p
-                  className="gs-cart-inline-error"
-                  role="alert"
-                >
+                <p className="gs-cart-inline-error" role="alert">
                   {cartFeedback}
                 </p>
               )}

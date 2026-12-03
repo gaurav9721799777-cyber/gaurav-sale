@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Button } from "@mantine/core";
-import { IconArrowRight, IconBolt } from "../components/FontAwesomeIcons";
+import {
+  IconBolt,
+  IconChevronDown,
+  IconFilter,
+  IconSearch,
+} from "../components/FontAwesomeIcons";
 
 import ProductCard from "../components/ProductCard";
 import PageHeading from "../components/PageHeading";
@@ -33,7 +37,10 @@ import {
   apiErrorMessage,
   isServerUnavailableError,
 } from "../services/apiError";
-import productPageHero from "../assets/product-page-hero.jpg";
+import productsPageHero from "../assets/products-page-hero.webp";
+import productsSideBannerRed from "../assets/products-side-banner-red.webp";
+import productsSideBannerBlue from "../assets/products-side-banner-blue.webp";
+import { assetSource } from "../utils/assetSource";
 
 type ProductsPageProps = {
   brand: ProductBrand | "all";
@@ -44,6 +51,8 @@ type ProductsPageProps = {
   cart?: CartLine[];
   navigate: (path: RoutePath) => void;
 };
+
+type CatalogSortOption = "default" | "name" | "price-low" | "price-high";
 
 const productMatchesCategory = (
   product: ServiceProduct,
@@ -91,6 +100,9 @@ export default function ProductsPage({
 
   const [selectedCategory, setSelectedCategory] =
     useState<ProductCategory | null>(category ?? null);
+  const [filterSearchQuery, setFilterSearchQuery] = useState(searchQuery);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortOption, setSortOption] = useState<CatalogSortOption>("default");
 
   // ==========================================
   // GET PRODUCTS
@@ -216,6 +228,10 @@ export default function ProductsPage({
     if (!categorySlug) setSelectedCategory(category ?? null);
   }, [category, categorySlug]);
 
+  useEffect(() => {
+    setFilterSearchQuery(searchQuery);
+  }, [searchQuery]);
+
   // ==========================================
   // ALL BRANDS SELECTED
   // ==========================================
@@ -235,7 +251,7 @@ export default function ProductsPage({
 
     const categoryMatch = productMatchesCategory(product, selectedCategory, categories);
 
-    const normalizedQuery = searchQuery.toLowerCase();
+    const normalizedQuery = filterSearchQuery.trim().toLowerCase();
     const searchMatch =
       !normalizedQuery ||
       [
@@ -250,8 +266,34 @@ export default function ProductsPage({
 
     return brandMatch && categoryMatch && searchMatch;
   });
-  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(shownProducts.length, 12, `${selectedCategory ?? "all"}|${selectedBrands.join(",")}`);
-  const visibleProducts = shownProducts.slice(0, visibleCount);
+  const sortedProducts =
+    sortOption === "default"
+      ? shownProducts
+      : [...shownProducts].sort((first, second) => {
+          if (sortOption === "name") {
+            return first.name.localeCompare(second.name);
+          }
+
+          const firstPrice =
+            first.discountPrice > 0 && first.discountPrice < first.price
+              ? first.discountPrice
+              : first.price;
+          const secondPrice =
+            second.discountPrice > 0 && second.discountPrice < second.price
+              ? second.discountPrice
+              : second.price;
+
+          return sortOption === "price-low"
+            ? firstPrice - secondPrice
+            : secondPrice - firstPrice;
+        });
+  const normalizedSearchQuery = filterSearchQuery.trim();
+  const { visibleCount, hasMore, loadMore } = useInfiniteScroll(
+    sortedProducts.length,
+    12,
+    `${selectedCategory ?? "all"}|${selectedBrands.join(",")}|${normalizedSearchQuery}|${sortOption}`,
+  );
+  const visibleProducts = sortedProducts.slice(0, visibleCount);
 
   const toCatalogProduct = (product: ServiceProduct): CatalogProduct => {
     const fallbackImage = fallbackProducts.find(
@@ -302,8 +344,8 @@ export default function ProductsPage({
   // TITLE
   // ==========================================
 
-  const titleBrand = searchQuery
-    ? `Search results for "${searchQuery}".`
+  const titleBrand = normalizedSearchQuery
+    ? `Search results for "${normalizedSearchQuery}".`
     : selectedCategory
     ? `Browse ${selectedCategory.toLowerCase()} products.`
     : selectedBrands.length === availableBrands.length
@@ -339,16 +381,16 @@ export default function ProductsPage({
   const pageHeading = (
     <PageHeading
       eyebrow={
-        searchQuery
+        normalizedSearchQuery
           ? "PRODUCT SEARCH"
           : selectedCategory
             ? `${selectedCategory} CATEGORY`
             : "BRANDS & PRODUCTS"
       }
       title={
-        searchQuery ? (
+        normalizedSearchQuery ? (
           <>
-            Search results for <em>{`"${searchQuery}"`}</em>
+            Search results for <em>{`"${normalizedSearchQuery}"`}</em>
           </>
         ) : (
           <>
@@ -358,14 +400,15 @@ export default function ProductsPage({
         )
       }
       description={
-        searchQuery
-          ? `Products matching "${searchQuery}". Search by product name, brand, category, or SKU.`
+        normalizedSearchQuery
+          ? `Products matching "${normalizedSearchQuery}". Search by product name, brand, category, or SKU.`
           : selectedCategory
           ? `Browse ${selectedCategory.toLowerCase()} products from ${brandName}. Add your selection to the bag and our team will confirm availability and pricing.`
           : `Browse ${brandName} inverters and backup batteries. Exact model availability, compatible batteries, and pricing are confirmed with our team.`
       }
-      fullImage={productPageHero}
-      imageAlt="Premium inverter and battery products from trusted brands"
+      fullImage={productsPageHero}
+      className="gs-wide-banner"
+      imageAlt="Gaurav Sales products banner featuring inverters, batteries, accessories, and the showroom"
     />
   );
 
@@ -375,7 +418,7 @@ export default function ProductsPage({
 
   if (loading) {
     return (
-      <section className="gs-page gs-container">
+      <section className="gs-page gs-container gs-products-page">
         {pageHeading}
         <AppLoader label="Loading products" variant="section" />
       </section>
@@ -388,7 +431,7 @@ export default function ProductsPage({
 
   if (error) {
     return (
-      <section className="gs-page gs-container">
+      <section className="gs-page gs-container gs-products-page">
         {serverIssue ? (
           <ServerIssueState
             message={error}
@@ -417,7 +460,7 @@ export default function ProductsPage({
   // ==========================================
 
   return (
-    <section className="gs-page gs-container">
+    <section className="gs-page gs-container gs-products-page">
       {pageHeading}
 
       {/* ======================================
@@ -425,10 +468,44 @@ export default function ProductsPage({
       ======================================= */}
 
       <div className="gs-catalog-layout">
+        <aside className="gs-product-side-banner is-red" aria-label="Our products">
+          <img
+            src={assetSource(productsSideBannerRed)}
+            alt="Our products: batteries, inverters, UPS systems, and accessories"
+            loading="lazy"
+            decoding="async"
+          />
+        </aside>
+
+        <button
+          type="button"
+          className="gs-catalog-filter-toggle"
+          aria-controls="gs-catalog-filters"
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <span className="gs-catalog-filter-toggle-label">
+            <IconFilter size={16} />
+            Filters
+          </span>
+          <span className="gs-catalog-filter-count">
+            {filtersOpen ? "Hide" : "Show"}
+          </span>
+        </button>
+
         {/* FILTERS */}
 
-        <aside className="gs-catalog-filters" aria-label="Filter products">
-          <strong>Categories</strong>
+        <aside
+          id="gs-catalog-filters"
+          className={`gs-catalog-filters${filtersOpen ? " is-open" : ""}`}
+          aria-label="Filter products"
+        >
+          <div className="gs-catalog-filter-title">
+            <IconFilter size={15} aria-hidden="true" />
+            <strong>Filter by</strong>
+          </div>
+
+          <strong>Category</strong>
 
           {filters.map((filter) => (
             <button
@@ -513,14 +590,51 @@ export default function ProductsPage({
 
         <div className="gs-catalog-results">
           <div className="gs-catalog-toolbar">
-            <span>
+            <div className="gs-catalog-search-sort">
+              <label className="gs-catalog-search">
+                <IconSearch size={18} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={filterSearchQuery}
+                  onChange={(event) => setFilterSearchQuery(event.currentTarget.value)}
+                  placeholder="Search products or brands"
+                  aria-label="Search products by name, brand, category, or SKU"
+                />
+              </label>
+              <label className="gs-catalog-sort">
+                <span>Sort by</span>
+                <select
+                  value={sortOption}
+                  onChange={(event) => {
+                    const value = event.currentTarget.value;
+                    if (
+                      value === "default" ||
+                      value === "name" ||
+                      value === "price-low" ||
+                      value === "price-high"
+                    ) {
+                      setSortOption(value);
+                    }
+                  }}
+                  aria-label="Sort products"
+                >
+                  <option value="default">Default</option>
+                  <option value="name">Name: A to Z</option>
+                  <option value="price-low">Price: Low to high</option>
+                  <option value="price-high">Price: High to low</option>
+                </select>
+                <IconChevronDown size={12} aria-hidden="true" />
+              </label>
+            </div>
+          </div>
+
+          <div className="gs-catalog-results-summary">
+            <strong>
               {shownProducts.length}{" "}
               {shownProducts.length === 1 ? "product" : "products"}
-            </span>
-
+            </strong>
             <span>
-              <IconBolt size={16} />
-
+              <IconBolt size={15} />
               {selectedCategory || "Inverters & batteries"}
             </span>
           </div>
@@ -550,22 +664,20 @@ export default function ProductsPage({
           </div>
           <InfiniteScrollTrigger hasMore={hasMore} onLoadMore={loadMore} />
         </div>
+
+        <aside
+          className="gs-product-side-banner is-blue"
+          aria-label="Our product range"
+        >
+          <img
+            src={assetSource(productsSideBannerBlue)}
+            alt="Our product range featuring inverters and batteries from trusted brands"
+            loading="lazy"
+            decoding="async"
+          />
+        </aside>
       </div>
 
-      {/* HELP */}
-
-      <div className="gs-help-banner">
-        <div>
-          <strong>Not sure which inverter is right for you?</strong>
-
-          <p>Share your needs and we’ll help you compare your options.</p>
-        </div>
-
-        <Button className="gs-button" onClick={() => navigate("/contact")}>
-          Get product help
-          <IconArrowRight size={16} />
-        </Button>
-      </div>
     </section>
   );
 }

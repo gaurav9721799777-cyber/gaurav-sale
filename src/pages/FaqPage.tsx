@@ -3,7 +3,7 @@ import { Accordion, Button } from "@mantine/core";
 import { IconArrowRight, IconBolt } from "../components/FontAwesomeIcons";
 import PageHeading from "../components/PageHeading";
 import type { RoutePath } from "../Route/NextAppRoutes";
-import faqPageHero from "../assets/faq-page-hero.jpg";
+import faqPageHero from "../assets/faq-page-hero.webp";
 
 const questions = [
   ["How do I choose the right inverter size?", "Start with the appliances you need to run and their combined power demand. If you’re unsure, contact us with your appliance list and we can help you compare capacities."],
@@ -23,7 +23,8 @@ export default function FaqPage({ navigate }: FaqPageProps) {
         title={<>Good questions. <em>Clear answers.</em></>}
         description="A few helpful details on choosing, ordering, delivery, and paying for your inverter."
         fullImage={faqPageHero}
-        imageAlt="Microtek inverter and battery range for home and business"
+        className="gs-wide-banner"
+        imageAlt="Gaurav Sales FAQ banner covering products, orders, payments, and delivery"
       />
       <div className="gs-faq-layout">
         <aside className="gs-faq-aside"><span><IconBolt size={25} /></span><h2>Need a little more help?</h2><p>Our team can help you understand your options before you order.</p><Button className="gs-button" onClick={() => navigate("/contact")}>Contact us <IconArrowRight size={16} /></Button></aside>

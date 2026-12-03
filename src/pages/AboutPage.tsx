@@ -8,10 +8,9 @@ import {
 } from "../components/FontAwesomeIcons";
 import PageHeading from "../components/PageHeading";
 import type { RoutePath } from "../Route/NextAppRoutes";
-import premiumBrandsBanner from "../assets/premium-brands-home-banner.png";
-import aboutPageHero from "../assets/about-page-hero.jpg";
-import founderPortrait from "../assets/amit-rai-about.png";
-import founderPortraitAlt from "../assets/amit-rai-home.png";
+import aboutPageHero from "../assets/about-page-hero.webp";
+import aboutUsPoster from "../assets/about-us-poster.webp";
+import aboutFounderPortrait from "../assets/about-founder-portrait-split.webp";
 import { assetSource } from "../utils/assetSource";
 
 type AboutPageProps = { navigate: (path: RoutePath) => void };
@@ -28,95 +27,150 @@ export default function AboutPage({ navigate }: AboutPageProps) {
         }
         description="We believe finding a dependable inverter should feel clear, personal, and supported from the first question to delivery."
         fullImage={aboutPageHero}
-        imageAlt="About Gaurav Sales and our inverter and battery solutions"
+        className="gs-wide-banner"
+        imageAlt="About Gaurav Sales banner featuring its inverter and battery store and power products"
       />
-      <div className="gs-about-layout">
-        <div className="gs-about-copy">
-          <span className="gs-eyebrow">POWER, MADE PERSONAL</span>
-          <h2>About Gaurav Sales</h2>
-          <p>
-            Gaurav Sales helps homes find dependable inverter and battery
-            solutions for everyday power needs.
-          </p>
-          <p>
-            Choosing an inverter can come with a lot of technical questions.
-            We’re here to make the options easier to understand and help you
-            find a system that fits your home and priorities.
-          </p>
-          <p>
-            From product selection to shipping and after-sales support, our goal
-            is a straightforward experience you can feel good about.
-          </p>
-          <Button className="gs-button" onClick={() => navigate("/products")}>
-            Explore our products <IconArrowRight size={16} />
-          </Button>
-        </div>
-        <div className="gs-about-image">
-          <img
-            src={assetSource(premiumBrandsBanner)}
-            alt="Microtek, SF Sonic and V-Guard batteries and inverters displayed together"
-            loading="lazy"
-          />
-          <span>MICROTEK · V-GUARD · SF SONIC</span>
-        </div>
-      </div>
       <section
         className="gs-about-founder"
         aria-labelledby="gs-about-founder-heading"
       >
         <div className="gs-about-founder-photos">
           <img
-            className="gs-about-founder-main-photo"
-            src={assetSource(founderPortrait)}
-            alt="Amrit Rai"
+            src={assetSource(aboutFounderPortrait)}
+            alt="Illustrated portrait of the Gaurav Sales proprietor"
             loading="lazy"
-          />
-          <img
-            className="gs-about-founder-detail-photo"
-            src={assetSource(founderPortraitAlt)}
-            alt="Amrit Rai at Gaurav Sales"
-            loading="lazy"
+            decoding="async"
           />
         </div>
-        <div>
-          <span className="gs-eyebrow">A PERSONAL APPROACH</span>
-          <h2 id="gs-about-founder-heading">Amrit Rai</h2>
-          <p>
-            At Gaurav Sales, Amrit Rai believes choosing backup power should
-            start with understanding what a home needs. He is committed to
-            making inverter and battery options easier to explore, so customers
-            can make a choice that feels right for their everyday life.
-          </p>
-          <p>
-            His personal approach is to make the process feel clear and
-            supportive—from the first questions about products to understanding
-            delivery and after-sales support. The goal is for every customer to
-            feel informed and confident along the way.
-          </p>
+        <div className="gs-about-story-copy">
+          <div className="gs-about-story-content">
+            <span className="gs-eyebrow">BUSINESS PROFILE · AZAMGARH</span>
+            <h2 id="gs-about-founder-heading">Gaurav Sales</h2>
+            <div className="gs-about-story-article">
+              <p>
+                Established in 1989, Gaurav Sales has grown alongside the people
+                and businesses of Azamgarh. For more than 35 years, the focus has
+                stayed on dependable products, useful advice, and service
+                customers can rely on.
+              </p>
+              <p>
+                The battery range serves cars, bikes, and tractors, while the
+                electrical section brings together inverters, stabilizers,
+                chargers, UPS systems, wires, and everyday accessories.
+              </p>
+              <p>
+                Gaurav Sales distributes trusted names in the region, including
+                Microtek, SF Batteries, Exide, V-Guard, and Tata Green. Customers
+                can also find specialist equipment from Elak, Thimson, Servo,
+                GM Modular, and Paraflex.
+              </p>
+              <p>
+                From chargers and load testers to hydrometers, acid fillers,
+                modular switches, and Online UPS solutions, the range supports a
+                variety of household, vehicle, and business needs.
+              </p>
+              <p>
+                Business customers can also enquire about Tally ERP 9 and Biz
+                Analyst. Across every category, Gaurav Sales remains committed to
+                quality, trust, and attentive service.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
+      <div
+        className="gs-about-divider"
+        role="separator"
+        aria-orientation="horizontal"
+      >
+        <span className="gs-about-divider-mark" aria-hidden="true" />
+      </div>
+      <div className="gs-about-layout">
+        <div className="gs-about-copy">
+          <span className="gs-eyebrow">BACKUP POWER, EXPLAINED</span>
+          <h2>Keep the essentials running.</h2>
+          <p>
+            An inverter converts energy stored in its battery into usable power
+            when the mains supply is interrupted. With a well-planned setup,
+            essential lights, fans, and communication devices can keep working
+            while you wait for the electricity to return.
+          </p>
+          <p>
+            The battery is the reserve behind that backup. Its capacity, age,
+            and condition all influence how long connected appliances can run,
+            so choosing a battery should start with the equipment you actually
+            need to keep on—not simply the biggest unit available.
+          </p>
+          <p>
+            At home, backup power can make an outage easier to manage by
+            keeping lighting, a fan, or a Wi-Fi router available. In a shop or
+            small office, a correctly sized system can help essential daily
+            tasks continue with less disruption.
+          </p>
+          <p>
+            To find a suitable combination, list the devices you want to run,
+            check their power requirements, and decide how much backup time you
+            need. Matching the inverter and battery to that real-world load
+            helps set clear expectations for runtime and charging.
+          </p>
+          <Button className="gs-button" onClick={() => navigate("/products")}>
+            Explore our products
+            <span className="gs-about-cta-arrow" aria-hidden="true">
+              <IconArrowRight size={14} />
+            </span>
+          </Button>
+        </div>
+        <div className="gs-about-image">
+          <img
+            src={assetSource(aboutUsPoster)}
+            alt="Gaurav Sales About Us poster showing its store, inverter and battery brands, and services"
+            decoding="async"
+            loading="lazy"
+          />
+        </div>
+      </div>
+      <div
+        className="gs-about-divider"
+        role="separator"
+        aria-orientation="horizontal"
+      >
+        <span className="gs-about-divider-mark" aria-hidden="true" />
+      </div>
       <div className="gs-values-grid">
         <article>
-          <IconBolt />
+          <span className="gs-value-icon is-power">
+            <IconBolt />
+          </span>
           <h3>Power that fits</h3>
           <p>
-            Browse systems for different capacities, setups, and everyday needs.
+            Explore backup options suited to your space and everyday use.
+          </p>
+          <p>
+            We help you consider capacity, runtime, and product compatibility.
           </p>
         </article>
         <article>
-          <IconHeart />
+          <span className="gs-value-icon is-service">
+            <IconHeart />
+          </span>
           <h3>People come first</h3>
           <p>
-            Get approachable help when you’re comparing products or placing an
-            order.
+            Get patient, practical guidance while comparing your options.
+          </p>
+          <p>
+            Our team is here to make product questions easier to answer.
           </p>
         </article>
         <article>
-          <IconShieldCheck />
+          <span className="gs-value-icon is-support">
+            <IconShieldCheck />
+          </span>
           <h3>Support you can count on</h3>
           <p>
-            We’ll help you understand delivery, payment, and product warranty
-            details.
+            Know what to expect with ordering, delivery, and warranty details.
+          </p>
+          <p>
+            We stay available to help with questions after your purchase.
           </p>
         </article>
       </div>

@@ -110,7 +110,9 @@ export default function ProductCard({
         <span className="gs-product-favorite" aria-hidden="true">
           <IconHeart size={16} />
         </span>
-        <span className="gs-product-badge">{product.badge}</span>
+        <span className={`gs-product-badge${hasDiscount ? " has-discount" : ""}`}>
+          {product.badge}
+        </span>
         {hasDiscount && <span className="gs-product-discount">{discountPercent}% off</span>}
       </div>
       <div className="gs-product-info">
@@ -120,7 +122,6 @@ export default function ProductCard({
           <span className="gs-product-category">{category}</span>
         </div>
         <h3>{product.name}</h3>
-        <p>{product.description}</p>
         {product.capacity && (
           <div className="gs-product-capacity">
             <IconBolt size={16} aria-hidden="true" />

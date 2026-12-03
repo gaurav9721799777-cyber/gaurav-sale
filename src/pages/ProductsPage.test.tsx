@@ -113,6 +113,13 @@ test("filters the catalog by inverter and battery category counts", async () => 
     </MantineProvider>,
   );
 
+  const productsHero = screen.getByRole("img", {
+    name: "Gaurav Sales products banner featuring inverters, batteries, accessories, and the showroom",
+  });
+  expect(productsHero).toHaveAttribute(
+    "src",
+    expect.stringContaining("products-page-hero.webp"),
+  );
   expect(
     await screen.findByRole("heading", { name: /browse battery products/i }),
   ).toBeInTheDocument();

@@ -9,6 +9,7 @@ type PageHeadingProps = {
   image?: AssetImport;
   imageAlt?: string;
   fullImage?: AssetImport;
+  className?: string;
 };
 
 export default function PageHeading({
@@ -18,9 +19,12 @@ export default function PageHeading({
   image,
   imageAlt,
   fullImage,
+  className,
 }: PageHeadingProps) {
   return (
-    <header className={`gs-page-banner${fullImage ? " is-full-image" : ""}`}>
+    <header
+      className={`gs-page-banner${fullImage ? " is-full-image" : ""}${className ? ` ${className}` : ""}`}
+    >
       {fullImage ? (
         <>
           <img

@@ -11,6 +11,7 @@ import {
   IconTrash,
 } from "../components/FontAwesomeIcons";
 import PageHeading from "../components/PageHeading";
+import cartPageHero from "../assets/cart-page-hero.webp";
 import AppLoader from "../components/AppLoader";
 import {
   addCatalogNamesToProducts,
@@ -453,6 +454,9 @@ export default function OrderPage({
           </>
         }
         description="Share your contact and delivery details. Payment is by cash on delivery, subject to order confirmation."
+        fullImage={cartPageHero}
+        className="gs-wide-banner"
+        imageAlt="Gaurav Sales cart banner for reviewing products before checkout"
       />
       <div className="gs-checkout-layout">
         <form
